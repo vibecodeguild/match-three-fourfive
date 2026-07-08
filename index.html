@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Swedish Bikini Team — free unlimited match-3 beach party puzzle. No lives, no paywalls." />
+  <meta name="theme-color" content="#070d18" />
+  <title>Swedish Bikini Team — Match-3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <aside class="side-panel side-panel-left" aria-hidden="true">
+      <div class="side-slide is-active" id="side-left-a"></div>
+      <div class="side-slide" id="side-left-b"></div>
+      <div class="side-frame"></div>
+    </aside>
+
+    <div class="app">
+      <!-- Top utility bar -->
+      <div class="top-bar">
+        <button type="button" id="btn-how" class="btn-icon-text" aria-haspopup="dialog">
+          <span class="btn-glyph" aria-hidden="true">?</span>
+          How to play
+        </button>
+        <button
+          type="button"
+          id="btn-mute"
+          class="btn-icon"
+          aria-pressed="false"
+          aria-label="Mute sound"
+          title="Mute / unmute"
+        >
+          <span id="mute-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button type="button" id="restart" class="btn-restart btn-restart-prominent">
+          Restart
+        </button>
+      </div>
+
+      <p class="adult-banner">18+ · private party · not for the office</p>
+      <p class="premium-banner">Premium for free · unlimited play · boosters always free</p>
+
+      <header class="header">
+        <p class="eyebrow">Baltic Beach Circuit</p>
+        <h1 class="title">Swedish Bikini Team</h1>
+        <p class="tagline">No lives. No timers. No paywalls. Just the party.</p>
+
+        <div class="hud" aria-label="Score and controls">
+          <div class="meter meter-score">
+            <span class="meter-label">Score</span>
+            <span id="score" class="meter-value" aria-live="polite">0</span>
+          </div>
+
+          <div class="meter meter-combo" id="combo-meter" data-active="false">
+            <span class="meter-label">Combo</span>
+            <span id="combo" class="meter-value combo-value">×1</span>
+          </div>
+
+          <div class="meter meter-play">
+            <span class="meter-label">Play</span>
+            <span class="meter-value meter-infinite" title="Unlimited — no move limit">∞</span>
+          </div>
+
+          <label class="adult-toggle" title="Switch side photos between bikini and adult sets">
+            <input type="checkbox" id="adult-toggle" />
+            <span class="adult-toggle-track" aria-hidden="true"></span>
+            <span id="adult-toggle-label">Adult off</span>
+          </label>
+        </div>
+        <p id="adult-note" class="adult-note" hidden></p>
+      </header>
+
+      <section class="boosters" aria-label="Free boosters">
+        <p class="boosters-lead">
+          Free boosters
+          <span class="boosters-badge">Always free</span>
+        </p>
+        <div class="booster-row" role="toolbar" aria-label="Booster tools">
+          <button type="button" class="booster-btn" id="boost-zap" data-boost="zap" title="Destroy one piece — free">
+            <span class="booster-icon" aria-hidden="true">⚡</span>
+            <span class="booster-name">Zap</span>
+            <span class="booster-hint">1 tile</span>
+          </button>
+          <button type="button" class="booster-btn" id="boost-color" data-boost="color" title="Clear every piece of one type — free">
+            <span class="booster-icon" aria-hidden="true">🎯</span>
+            <span class="booster-name">Type wipe</span>
+            <span class="booster-hint">all of a kind</span>
+          </button>
+          <button type="button" class="booster-btn" id="boost-shuffle" data-boost="shuffle" title="Shuffle the board — free">
+            <span class="booster-icon" aria-hidden="true">🔀</span>
+            <span class="booster-name">Shuffle</span>
+            <span class="booster-hint">remix</span>
+          </button>
+          <button type="button" class="booster-btn" id="boost-wave" data-boost="wave" title="Party Wave — clear a row and column — free">
+            <span class="booster-icon" aria-hidden="true">🌊</span>
+            <span class="booster-name">Party wave</span>
+            <span class="booster-hint">row + col</span>
+          </button>
+        </div>
+        <p id="booster-status" class="booster-status" aria-live="polite"></p>
+      </section>
+
+      <main>
+        <div class="board-shell">
+          <div id="board" class="board" role="grid" aria-label="Beach gear board 8 by 8"></div>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </main>
+
+      <footer class="footer">
+        Fan-made homage · original art · not affiliated with any brand · no IAPs
+      </footer>
+    </div>
+
+    <aside class="side-panel side-panel-right" aria-hidden="true">
+      <div class="side-slide is-active" id="side-right-a"></div>
+      <div class="side-slide" id="side-right-b"></div>
+      <div class="side-frame"></div>
+    </aside>
+  </div>
+
+  <!-- How to Play modal -->
+  <div id="how-overlay" class="modal-overlay" hidden>
+    <div
+      class="modal-card how-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="how-title"
+    >
+      <button type="button" class="modal-close" id="how-close" aria-label="Close">×</button>
+      <p class="modal-kicker">Swedish Bikini Team</p>
+      <h2 id="how-title" class="modal-title">How to play</h2>
+      <div class="how-body">
+        <section class="how-block">
+          <h3>Basics</h3>
+          <ul>
+            <li>Tap a tile, then an <strong>adjacent</strong> tile (up, down, left, right — no diagonals).</li>
+            <li>The swap only sticks if it creates a line of <strong>3 or more</strong> matching icons.</li>
+            <li>Matched tiles pop, the rest fall, and new ones drop in from the top.</li>
+          </ul>
+        </section>
+        <section class="how-block">
+          <h3>Combos &amp; score</h3>
+          <ul>
+            <li>Cascades raise the <strong>combo multiplier</strong> — longer chains score more.</li>
+            <li>Longer matches (4+) pay a bonus on top of base points.</li>
+          </ul>
+        </section>
+        <section class="how-block">
+          <h3>Free boosters (unlimited)</h3>
+          <ul>
+            <li><strong>Zap</strong> — destroy one tile.</li>
+            <li><strong>Type wipe</strong> — clear every tile of one type.</li>
+            <li><strong>Shuffle</strong> — remix the whole board.</li>
+            <li><strong>Party wave</strong> — clear a full row and column.</li>
+          </ul>
+        </section>
+        <section class="how-block">
+          <h3>No pressure</h3>
+          <ul>
+            <li><strong>Unlimited</strong> play — no lives, no timers, no move limits.</li>
+            <li>Stuck with no swaps? Take a free <strong>Continue</strong> for a remix + bonus points.</li>
+          </ul>
+        </section>
+      </div>
+      <button type="button" id="how-got-it" class="btn-continue">Got it — let’s party</button>
+    </div>
+  </div>
+
+  <!-- Free continue when no valid moves remain -->
+  <div id="stuck-overlay" class="modal-overlay stuck-overlay" hidden>
+    <div class="modal-card stuck-card" role="dialog" aria-modal="true" aria-labelledby="stuck-title">
+      <p class="modal-kicker">No paywall · free continue</p>
+      <h2 id="stuck-title" class="modal-title">Cooler ran dry</h2>
+      <p class="stuck-copy">
+        No good swaps left — but this is still a free party. Continue with a full remix and bonus points. Boosters stay free forever.
+      </p>
+      <ul class="stuck-perks">
+        <li>Fresh board shuffle</li>
+        <li>+1,000 party points</li>
+        <li>Boosters still unlimited</li>
+      </ul>
+      <div class="stuck-actions">
+        <button type="button" id="stuck-continue" class="btn-continue">Continue free</button>
+        <button type="button" id="stuck-new" class="btn-stuck-secondary">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="bg-rotator.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
